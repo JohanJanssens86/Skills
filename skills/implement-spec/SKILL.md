@@ -31,7 +31,7 @@ Start every subagent with a fresh context window.
    - reads [tdd](../tdd/SKILL.md) and follows its instructions to build the ticket, using the seams already agreed in the spec;
    - merges the integration branch tip into its own branch before reporting done
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
+5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**, following the **merge train** below.
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
@@ -40,6 +40,24 @@ Start every subagent with a fresh context window.
 8. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
 9. Clean up all **implementer subagent** worktrees.
+
+## Merge train
+
+Merges go by **merge train**, so the expensive checks run once per batch, not once per branch.
+
+- **One merger at a time.** Never start a second merger while one runs. A merger is not an implementer and does not take an implementer slot, but it does count for the machine's limits (CPU, test runners, other heavy processes).
+- **A train takes every branch that is ready**: the implementer has reported done, and the user has approved anything that waits for their approval (an image gate, a design choice). A branch that finishes while a train runs waits for the next train. Start the next train as soon as the previous one has pushed and there is something ready. Don't hold a train back for a branch that still waits for the user.
+- **Merge the cars one by one** onto the integration tip, in a sensible order (shared infrastructure first, then branches that others build on). Use one `--no-ff` merge commit per branch, with the ticket in its message. Resolve conflicts so both sides keep working. If a conflict needs a design decision, stop and report instead of guessing. Numbers that must be unique across branches (save versions, migration numbers, ids) are assigned in merge order.
+- **Run the expensive checks once, on the final tree:**
+  - one full test run;
+  - every build/edition;
+  - the end-to-end or smoke checks the cars touch;
+  - if any car changes behaviour that has a recorded baseline (a simulation, a benchmark, golden files), one baseline run with its comparison on the merged tree. Don't trust any single branch's baseline.
+  - Use the project's own rules for these (its AGENTS.md / docs) and any limits it sets on parallel runs. If the project has a priority lane for the train's runs, the merger uses it and implementers never do.
+- **If the train fails,** find the culprit with filtered tests per car, leave that car out, and report. Never rewrite another implementer's branch.
+- **After a green push,** resolve each car's ticket the way the issue tracker closes work, naming the integration commit, and remove the "in progress" / "ready" markers.
+- **Implementers in the meantime** run only the filtered tests of what they touch while building. They do one full run on their final tree with the integration tip merged in, so the train mostly checks the combination.
+- **Keep a queue.** The orchestrator keeps a short list of the branches waiting for the next train (branch, tip, what the merger must know: baseline changes, approved exceptions, known-red checks that must not block). It hands that list to the next merger and drops cars once merged.
 
 ## Codex execution
 
