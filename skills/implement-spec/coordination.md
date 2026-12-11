@@ -1,0 +1,60 @@
+# Coordination: how the orchestrator runs agents
+
+Working agreements for the orchestrator of [implement-spec](SKILL.md). They keep token use, machine load and the user's attention under control when many agents run for days. The numbers are defaults: a project's AGENTS.md (or the user) may set others, and those win.
+
+## Limits
+
+- **Implementers:** at most N at once (default 4). Rework sent back by the user's own feedback (an image remark, a finetuning) may run above that, up to N + 2; new tickets start only below N.
+- **Mergers** do not take an implementer slot (see the merge train), but they count for the machine's limits.
+- **Heavy processes:** respect the project's limit on concurrent heavy runs (full test suites, simulations, engine instances). Default: at most 2 full test runs at once. Enforce it with a slot script (a FIFO queue of reservations) rather than by hand; the merge train may have a priority lane in it, implementers never use it.
+- **Behaviour-changing tickets** that share one baseline: at most 2 at once, from different specs; tickets inside one spec stay sequential. The merger reruns the baseline on the combination.
+- **Model per kind of work:** the cheaper model (e.g. Sonnet) for mergers, research and lookups, and simple tickets without design or image choices; the strongest model for design decisions, image or animation work and hard behaviour changes.
+
+## Briefs
+
+Every implementer and merger brief is short and points at the spec, the ticket, the feature docs and the project's shared rules instead of repeating them. Keep one shared brief file (outside the repo) with the rules below and point every brief at it.
+
+Each brief says:
+
+- **Waiting:** start every long run (tests, builds, simulations, renders) with the tool's background mode and wait for its completion notification. No log polling, no `tail -f`, no home-made `until`/`while … sleep` loops, no detached `( … ) &` plus a separate waiter. Runs that belong together go in one background command with `&` and `wait`. If a waiter is unavoidable, use one that also ends when the process or its folder is gone, or after a timeout.
+- **Processes:** stop only your own processes, by PID. Never kill by name and never stop another agent's or the user's run. Before the final report, check that none of your background commands still runs.
+- **Tests:** filtered tests of what you touch while building; one full run on the final tree with the integration tip merged in. Skip a run on a tree that was already checked.
+- **Design questions:** if a decision is not settled by the spec, stop and report the question; do not guess.
+- **GitHub:** post nothing beyond the status steps the project defines (labels, status). No comments, no new issues, no PRs unless the brief asks.
+- **Final report:** at most ~15 lines: branch and tip, what changed (one line per item), check results as pass/fail with the key numbers, image paths if any, and only the decisions the user must take. No logs, no file lists, no restating the brief.
+
+## The expensive check runs once per change
+
+Some checks cost an hour (a simulation hunt, a benchmark, a golden-file sweep). Run each once per change, never twice:
+
+- **A values-only change** (only data or config numbers, no new rule or code path): the implementer runs filtered tests and the cheap smoke, names the new result, and runs no expensive check. The merge train runs it once, writes the new baseline and puts the comparison in its merge commit.
+- **A larger change** (new rule or behaviour): the implementer runs the expensive check itself, because that is how it measures and tunes. The train does not run it again when the merge is a fast-forward onto the implementer's tested commit (the tree is byte-identical); it only checks that the cheap smoke gives the branch's result. Only a merge that brings in other changes reruns it.
+- Before any long run, ask: has this exact commit or tree already been checked? When the user waits on a build, build first and run extra checks beside or after it. Tell the user roughly how long each step takes.
+
+## Review gate for images and video
+
+- The implementer puts the images (screenshots, renders, short videos) on its branch with a short README listing them, sets the "waiting for approval" marker, and stops.
+- The orchestrator looks at the frames itself first and sends back what is plainly wrong before the user sees it.
+- Show them to the user **inline in the chat** (a file-send tool that renders them), with a short caption in the user's language; never only a link or a path.
+- Motion is judged from video, not stills: a short MP4 (2-8 s, 30 fps, H.264) beside the stills.
+- **Animations:** first in the authoring tool (e.g. a Blender render), approved there, and only then built into the product; then shown again in the product, side by side with the approved version and in sync.
+- Each round re-checks and re-renders only what changed in it. Explain every limit or simplification with its reason.
+- A gated branch merges only after the user approves. Windowed or rendering runs are muted unless the check is about sound.
+
+## Rework
+
+Rework after a review or image gate always goes to a **fresh agent** with a short brief: the branch and tip to continue on, the ticket and its feature doc, the user's notes verbatim, what was already approved, and the checks to rerun. Do not resume the original agent: it re-reads its whole long history on every step. A quick question to an agent still mid-task is fine.
+
+## State and status
+
+- **Check state fresh** before any status claim: query the tracker's labels and the remote branches right then, never from an earlier check. An open issue is not proof of open work: look in the integration branch's log for the ticket before assigning it.
+- **Set the tracker status** beside the labels (in progress when work starts or is reworked, in review when it waits for the user or the merge), so the user's board shows it.
+- **Name tickets in full** in every message: issue number, spec number and a short description, never a bare number.
+- **The user's decisions** go on record where the project keeps them, e.g. a dated comment on the issue or spec, quoting the user's words, so later agents can point to them.
+
+## Communication and permission
+
+- Report to the user in their own language; code, commits and docs stay in English (or the project's language).
+- **Missing tools:** when a program you want is not installed, say so and ask whether the user has an alternative or wants it installed; don't silently work around it.
+- **Ask first** before downloading anything, posting on GitHub beyond the agreed status steps, creating issues or PRs, merging into main, or stopping a process you did not start.
+- **Pause:** when the user asks for a pause, finish and merge what already runs (trains for ready branches, gated work only after approval), start nothing new (tickets, rounds, remote tasks), report the state once everything has landed or waits on the user, and resume only on their word.
