@@ -78,7 +78,9 @@ onderdeel van deze bundel.
 Gebruik `$implement-spec` met een verwijzing naar een specificatie en de
 bijbehorende tickets met afhankelijkheden. De skill laat subagents de tickets
 implementeren in afzonderlijke worktrees, brengt het resultaat samen op een
-integratiebranch en gebruikt `tdd` en `code-review`. Maak de tickets vooraf met
+integratiebranch en gebruikt `tdd` en `code-review`. De werkafspraken voor het
+aansturen van agents (limieten, briefs, merge train, beeldcontrole, herwerk)
+staan in `skills/implement-spec/coordination.md`. Maak de tickets vooraf met
 `$to-tickets`: die skill splitst de specificatie in uitvoerbare tickets met
 afhankelijkheden en publiceert de goedgekeurde indeling naar de tracker.
 De volledige workflow is `$grill-with-docs` → `$to-spec` → `$to-tickets` →
