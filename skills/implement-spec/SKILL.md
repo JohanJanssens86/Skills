@@ -63,9 +63,15 @@ Merges go by **merge train**, so the expensive checks run once per batch, not on
   - Run independent checks side by side, within the project's limits: the full test run beside the baseline run and the smoke checks when they don't compete for the same resource (for example tests without the engine beside engine runs), and smoke checks in parallel up to the engine limit.
   - Give checks that are known to be slow their longer timeout from the start, so a run never times out and has to start again.
   - When every car merges without a conflict, each car has already run its own feature checks and its full run on its final tree. The train then runs only the cheap smoke, the baseline check(s), the full test run, and the checks of the files where cars meet. On any conflict, run every check the cars touch.
+- **Lighter checks per kind of train, a nightly full run as backstop.** A train of display-only cars skips the slow and balance tests; a train of pure refactors (byte-for-byte baselines) skips the balance tests and the long career/simulation tests. A scheduled full run each night catches what they skip; a red night run is fixed before the next train.
+- **Comparisons only when something is red.** A run on the old base to compare with runs only when the train's own run of that check fails; green on the train, it is skipped.
+- **Stop early, find the culprit fast.** A baseline run compares on the fly and stops at the first differing case; then replay only that case on one worktree per suspect car to find the culprit.
+- **One command for the train.** Put the whole sequence (import, builds, suite in the background, baseline run, smokes, a summary with PASS/FAIL and seconds per step) in one project script, so every merger runs the same thing and the timings are visible.
 - **If the train fails,** find the culprit with filtered tests per car, leave that car out, and report. Never rewrite another implementer's branch.
+- **At landing, clean up.** The merger stops all its own runs and removes its worktree once it has pushed. A check after landing never holds the heavy-run queue for the next train.
 - **After a green push,** resolve each car's ticket the way the issue tracker closes work, naming the integration commit, and remove the "in progress" / "ready" markers.
 - **Implementers in the meantime** run only the filtered tests of what they touch while building. They do one full run on their final tree with the integration tip merged in, so the train mostly checks the combination.
+- **Docs-only and scripts-only changes** (no product code, no data) need no train: commit them straight onto the integration branch; the next train merges them in without rerunning anything.
 - **Keep a queue.** The orchestrator keeps a short list of the branches waiting for the next train (branch, tip, what the merger must know: baseline changes, approved exceptions, known-red checks that must not block). It hands that list to the next merger and drops cars once merged.
 
 ## Codex execution

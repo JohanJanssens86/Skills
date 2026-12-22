@@ -8,7 +8,17 @@ Working agreements for the orchestrator of [implement-spec](SKILL.md). They keep
 - **Mergers** do not take an implementer slot (see the merge train), but they count for the machine's limits.
 - **Heavy processes:** respect the project's limit on concurrent heavy runs (full test suites, simulations, engine instances). Default: at most 2 full test runs at once. Enforce it with a slot script (a FIFO queue of reservations) rather than by hand; the merge train may have a priority lane in it, implementers never use it.
 - **Behaviour-changing tickets** that share one baseline: at most 2 at once, from different specs; tickets inside one spec stay sequential. The merger reruns the baseline on the combination.
+- **Heavy runs that fan out** (a simulation hunt with workers) book a slot per worker; give them a modest default worker count so one run never fills the machine. Runs outside the priority lane get a lower OS priority.
+- **Never edit the slot script** while one of your own runs waits in it: a shell reads its script while running, and the waiting run breaks.
 - **Model per kind of work:** the cheaper model (e.g. Sonnet) for mergers, research and lookups, and simple tickets without design or image choices; the strongest model for design decisions, image or animation work and hard behaviour changes.
+
+- **Next ticket automatically:** when an implementer reports and a slot is free, start the next ticket of the frontier without asking; tell the user what started.
+
+## The critical path first
+
+- **One ticket on the critical path.** At most one ticket at a time is named the critical path: the ticket the next big ticket waits for. Only that ticket gets one extra heavy-run slot and a place right behind the merge train in the queue. Never two at once, so the machine stays under control.
+- **Build on green branches.** A ticket may start from a local merge of branches that are green on their own (their own baseline byte for byte, their smokes green) instead of waiting for a train to land them. Before coding it reruns the cheap baseline on that merged base; not identical, it stops and waits for the train. When the train lands, it merges the integration tip in. If a car it built on drops out of a train, the part built on it is redone.
+- The user's review gate stays first: nothing that changes behaviour or the picture lands without the user's approval.
 
 ## Briefs
 
@@ -18,7 +28,9 @@ Each brief says:
 
 - **Waiting:** start every long run (tests, builds, simulations, renders) with the tool's background mode and wait for its completion notification. No log polling, no `tail -f`, no home-made `until`/`while … sleep` loops, no detached `( … ) &` plus a separate waiter. Runs that belong together go in one background command with `&` and `wait`. If a waiter is unavoidable, use one that also ends when the process or its folder is gone, or after a timeout.
 - **Processes:** stop only your own processes, by PID. Never kill by name and never stop another agent's or the user's run. Before the final report, check that none of your background commands still runs.
-- **Tests:** filtered tests of what you touch while building; one full run on the final tree with the integration tip merged in. Skip a run on a tree that was already checked.
+- **Tests:** filtered tests of what you touch while building; one full run on the final tree with the integration tip merged in. Skip a run on a tree that was already checked. A full run always uses the release configuration; enforce that in the test slot script, not by hand.
+- **Builds before engine runs:** build the main edition right before any engine run. A demo or other edition built last leaves its assembly in place, and the next run silently runs that edition.
+- **Missed notifications:** when a run should have ended and no notification came, check its output once yourself and continue; never sit idle on a run that already finished.
 - **Design questions:** if a decision is not settled by the spec, stop and report the question; do not guess.
 - **GitHub:** post nothing beyond the status steps the project defines (labels, status). No comments, no new issues, no PRs unless the brief asks.
 - **Final report:** at most ~15 lines: branch and tip, what changed (one line per item), check results as pass/fail with the key numbers, image paths if any, and only the decisions the user must take. No logs, no file lists, no restating the brief.
@@ -38,12 +50,21 @@ Some checks cost an hour (a simulation hunt, a benchmark, a golden-file sweep). 
 - Show them to the user **inline in the chat** (a file-send tool that renders them), with a short caption in the user's language; never only a link or a path.
 - Motion is judged from video, not stills: a short MP4 (2-8 s, 30 fps, H.264) beside the stills.
 - **Animations:** first in the authoring tool (e.g. a Blender render), approved there, and only then built into the product; then shown again in the product, side by side with the approved version and in sync.
+- **Before/after of a behaviour change:** after the change the same moment may not happen any more (the run diverges). Film the worst cases of the new run beside the worst cases of the old one, with the numbers in the README, rather than the old moment at the same time.
 - Each round re-checks and re-renders only what changed in it. Explain every limit or simplification with its reason.
 - A gated branch merges only after the user approves. Windowed or rendering runs are muted unless the check is about sound.
 
 ## Rework
 
 Rework after a review or image gate always goes to a **fresh agent** with a short brief: the branch and tip to continue on, the ticket and its feature doc, the user's notes verbatim, what was already approved, and the checks to rerun. Do not resume the original agent: it re-reads its whole long history on every step. A quick question to an agent still mid-task is fine.
+
+## Stalls
+
+An agent that waits on a notification that never comes can sit idle for hours. The orchestrator runs a watchdog every 15 minutes (a scheduled job of its own): for each running agent it checks the agent's worktree for a running process and for a file changed in the last 15 minutes. If neither, it first checks the heavy-run queue (a run queued there is waiting, not stalled), and otherwise messages the agent: read the output of any finished run and continue, and reply with a two-line status. The orchestrator keeps the list of running agents current (add on launch, remove on report).
+
+## Where the rules live
+
+Working rules the user sets during the work go into the project's agent docs (e.g. `docs/agents/*.md`), committed as a docs-only change, so every new agent reads them. The orchestrator's own memory keeps only pointers and lead-only reminders.
 
 ## State and status
 
