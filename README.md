@@ -1,8 +1,8 @@
 # Matt Pocock-skills voor Codex
 
-Deze repository bevat twaalf skills voor Codex: `domain-modeling`,
+Deze repository bevat dertien skills voor Codex: `domain-modeling`,
 `grilling`, `grill-me`, `grill-with-docs`, `to-spec`, `setup-matt-pocock-skills`,
-`to-tickets`, `implement-spec`, `tdd`, `code-review`, `projectinitiatie` en `to-xray`.
+`to-tickets`, `implement-spec`, `tdd`, `code-review`, `projectinitiatie`, `to-xray` en `architect-review`.
 
 Bron: [mattpocock/skills](https://github.com/mattpocock/skills). De lokale
 aanpassingen vervangen Claude-specifieke aanroepen door Codex-instructies.
@@ -85,6 +85,8 @@ staan in `skills/implement-spec/coordination.md`. Maak de tickets vooraf met
 afhankelijkheden en publiceert de goedgekeurde indeling naar de tracker.
 De volledige workflow is `$grill-with-docs` → `$to-spec` → `$to-tickets` →
 `$implement-spec`. Het installeren voert geen specificatie uit.
+
+Gebruik `$architect-review` voor een leesbare analyse van waar de tijd van het werk naartoe gaat (builds, tests, simulaties, agents, merge trains), met gerangschikte voorstellen om te versnellen. `implement-spec` start deze review zelf twee keer per dag zolang agents lopen.
 
 Gebruik `$projectinitiatie` voor een kritisch vraag-en-antwoordinterview dat
 eindigt in een zo volledig mogelijk ingevulde initiatietemplate. De skill bevat

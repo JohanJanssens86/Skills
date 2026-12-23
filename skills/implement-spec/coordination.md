@@ -71,6 +71,16 @@ Rework after a review or image gate always goes to a **fresh agent** with a shor
 
 An agent that waits on a notification that never comes can sit idle for hours. The orchestrator runs a watchdog every 15 minutes (a scheduled job of its own): for each running agent it checks the agent's worktree for a running process and for a file changed in the last 15 minutes. If neither, it first checks the heavy-run queue (a run queued there is waiting, not stalled), and otherwise messages the agent: read the output of any finished run and continue, and reply with a two-line status. The orchestrator keeps the list of running agents current (add on launch, remove on report).
 
+## Architect review
+
+Speed-ups are proposed, not waited for. While agents run for days, the orchestrator starts a read-only **architect agent** on a schedule (default twice a day) with the brief of [architect-review](../architect-review/SKILL.md). It reads where the time went since its last report and writes the best proposals, ranked by time saved per effort, with evidence, gain and risk. What happens with each kind of proposal:
+
+- **Safe script or doc change** within the user's standing rules: the orchestrator commits it directly and reports it.
+- **Ticket, or anything that changes behaviour or a rule:** goes to the user for approval first.
+- **"Nothing new":** nothing is said to the user.
+
+A one-off architect review also fits when the user asks why the work is slow.
+
 ## Where the rules live
 
 Working rules the user sets during the work go into the project's agent docs (e.g. `docs/agents/*.md`), committed as a docs-only change, so every new agent reads them. The orchestrator's own memory keeps only pointers and lead-only reminders.
