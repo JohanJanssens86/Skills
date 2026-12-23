@@ -7,6 +7,7 @@ Working agreements for the orchestrator of [implement-spec](SKILL.md). They keep
 - **Implementers:** at most N at once (default 4). Rework sent back by the user's own feedback (an image remark, a finetuning) may run above that, up to N + 2; new tickets start only below N.
 - **Mergers** do not take an implementer slot (see the merge train), but they count for the machine's limits.
 - **Heavy processes:** respect the project's limit on concurrent heavy runs (full test suites, simulations, engine instances). Default: at most 2 full test runs at once. Enforce it with a slot script (a FIFO queue of reservations) rather than by hand; the merge train may have a priority lane in it, implementers never use it.
+- **Measure the heavy-run budget, don't fix it.** The slot script decides from the machine's load how many heavy processes may run: a new one starts only while the processor is under about 85% and enough memory is free (default 4 GB), between a floor (2) and a ceiling (12); a fixed cap from the project still applies. More processes than the processor can carry only make every run slower.
 - **Behaviour-changing tickets** that share one baseline: at most 2 at once, from different specs; tickets inside one spec stay sequential. The merger reruns the baseline on the combination.
 - **Heavy runs that fan out** (a simulation hunt with workers) book a slot per worker; give them a modest default worker count so one run never fills the machine. Runs outside the priority lane get a lower OS priority.
 - **Never edit the slot script** while one of your own runs waits in it: a shell reads its script while running, and the waiting run breaks.
@@ -19,6 +20,14 @@ Working agreements for the orchestrator of [implement-spec](SKILL.md). They keep
 - **One ticket on the critical path.** At most one ticket at a time is named the critical path: the ticket the next big ticket waits for. Only that ticket gets one extra heavy-run slot and a place right behind the merge train in the queue. Never two at once, so the machine stays under control.
 - **Build on green branches.** A ticket may start from a local merge of branches that are green on their own (their own baseline byte for byte, their smokes green) instead of waiting for a train to land them. Before coding it reruns the cheap baseline on that merged base; not identical, it stops and waits for the train. When the train lands, it merges the integration tip in. If a car it built on drops out of a train, the part built on it is redone.
 - The user's review gate stays first: nothing that changes behaviour or the picture lands without the user's approval.
+
+## Split big tickets over agents
+
+- **Split check before starting.** Before a ticket starts, check its size. A ticket of more than half a day, or one that touches more than one domain of the code, gets a **split plan**: parts whose files do not overlap, one implementer per part, started at the same time. Do it without asking; tell the user how you split.
+- **Disjoint files.** Each part owns its files. Shared files (registries, entry points, the feature file, indexes) get only small, local edits (one line to register or forward, one section per part), so merging the parts is mechanical.
+- **One brief, one line per part.** Write one shared brief (goal, method, checks) and give each implementer only its branch and its part. Parts that only move code run their cheap checks per part; the expensive check runs once on the combination.
+- **How many at once.** As many parts as the ticket has, limited by the measured heavy-run budget: the critical path gets its places first, other tickets fill up. Work that needs no heavy process (moving code, writing tests) can always run beside it; the implementer limit N may be exceeded for the parts of the critical-path ticket.
+- **Combine.** When the parts are green, one merger merges them on the base, runs the expensive check once, and the result goes into the next train (or to the user's review if it changes behaviour or the picture).
 
 ## Briefs
 
