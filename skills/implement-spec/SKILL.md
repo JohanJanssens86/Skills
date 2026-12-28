@@ -18,7 +18,7 @@ Delegate all hands-on work, including debugging, to subagents, each started with
 
 **Implementer subagents** should be run in the background where possible for maximum concurrency.
 
-Read [coordination](coordination.md) before starting agents: limits, model per kind of work, what every brief says (waiting, reports), the expensive check once per change, the review gate for images, rework and status.
+Read [coordination](coordination.md) before starting agents: limits, model per kind of work, what every brief says (waiting, reports), the expensive check once per change, the review gate for images, rework and status. A ticket that adds or visibly changes a screen also follows [ui-screens](ui-screens.md): design, the user's choice, build, one UX review.
 
 ## Steps
 
@@ -32,6 +32,7 @@ Read [coordination](coordination.md) before starting agents: limits, model per k
    - confirms its worktree is based on the integration branch before starting; if it is not, uses a clean worktree based on that branch without discarding existing changes;
    - reads [tdd](../tdd/SKILL.md) and follows its instructions to build the ticket, using the seams already agreed in the spec;
    - merges the integration branch tip into its own branch before reporting done;
+   - for a ticket with a screen: starts only once the user has approved its design ([ui-screens](ui-screens.md)), and builds that design;
    - stops at a review gate (images, a design choice) for the user's approval; rework after it goes to a fresh implementer
 
 5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**, following the **merge train** below.

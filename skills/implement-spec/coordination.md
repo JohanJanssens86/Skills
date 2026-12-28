@@ -63,6 +63,10 @@ Some checks cost an hour (a simulation hunt, a benchmark, a golden-file sweep). 
 - Each round re-checks and re-renders only what changed in it. Explain every limit or simplification with its reason.
 - A gated branch merges only after the user approves. Windowed or rendering runs are muted unless the check is about sound.
 
+## Screens: design first
+
+A new or visibly changed screen is designed by a UX agent, chosen by the user, built, and reviewed once by a UX agent against the approved design; the architect joins only when the design needs new data, a rule or saved data. The steps are in [ui-screens](ui-screens.md). A screen ticket is ready for an implementer only when its design is approved, so design the next screens while others are being built.
+
 ## Rework
 
 Rework after a review or image gate always goes to a **fresh agent** with a short brief: the branch and tip to continue on, the ticket and its feature doc, the user's notes verbatim, what was already approved, and the checks to rerun. Do not resume the original agent: it re-reads its whole long history on every step. A quick question to an agent still mid-task is fine.

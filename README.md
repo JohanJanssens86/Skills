@@ -80,7 +80,9 @@ bijbehorende tickets met afhankelijkheden. De skill laat subagents de tickets
 implementeren in afzonderlijke worktrees, brengt het resultaat samen op een
 integratiebranch en gebruikt `tdd` en `code-review`. De werkafspraken voor het
 aansturen van agents (limieten, briefs, merge train, beeldcontrole, herwerk)
-staan in `skills/implement-spec/coordination.md`. Maak de tickets vooraf met
+staan in `skills/implement-spec/coordination.md`. Een nieuw of
+sterk veranderd scherm krijgt eerst een ontwerp, dan jouw keuze, dan de bouw en
+één UX-controle: zie `skills/implement-spec/ui-screens.md`. Maak de tickets vooraf met
 `$to-tickets`: die skill splitst de specificatie in uitvoerbare tickets met
 afhankelijkheden en publiceert de goedgekeurde indeling naar de tracker.
 De volledige workflow is `$grill-with-docs` → `$to-spec` → `$to-tickets` →
