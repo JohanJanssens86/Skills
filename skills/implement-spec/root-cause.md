@@ -34,4 +34,4 @@ One fresh agent, strongest model, reads and measures only; it builds nothing. It
 
 ## When not to
 
-A single bug with a known cause is just repaired. A new basis is dear: without a stop signal or a named cause, don't propose one. After a trial that works, look whether other subjects show the same signals, and take them one at a time.
+A single bug with a known cause is just repaired. For structure in general, without a remark behind it, there is [improve-codebase-architecture](../improve-codebase-architecture/SKILL.md). A new basis is dear: without a stop signal or a named cause, don't propose one. After a trial that works, look whether other subjects show the same signals, and take them one at a time.

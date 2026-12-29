@@ -1,10 +1,12 @@
 # Matt Pocock-skills voor Codex
 
-Deze repository bevat dertien skills voor Codex: `domain-modeling`,
+Deze repository bevat zeventien skills voor Codex: `domain-modeling`,
 `grilling`, `grill-me`, `grill-with-docs`, `to-spec`, `setup-matt-pocock-skills`,
-`to-tickets`, `implement-spec`, `tdd`, `code-review`, `projectinitiatie`, `to-xray` en `architect-review`.
+`to-tickets`, `implement-spec`, `tdd`, `code-review`, `projectinitiatie`, `to-xray`, `architect-review`,
+`diagnosing-bugs`, `writing-for-agents`, `codebase-design` en `improve-codebase-architecture`.
 
-Bron: [mattpocock/skills](https://github.com/mattpocock/skills). De lokale
+Bron: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, zie `docs/LICENSE-mattpocock-skills.txt`),
+bijgewerkt tot en met 28 december 2026. De lokale
 aanpassingen vervangen Claude-specifieke aanroepen door Codex-instructies.
 `projectinitiatie` is een eigen uitbreiding op basis van de aangeleverde
 initiatietemplate en het aanvullende invulvoorbeeld.
@@ -92,6 +94,8 @@ De volledige workflow is `$grill-with-docs` → `$to-spec` → `$to-tickets` →
 `$implement-spec`. Het installeren voert geen specificatie uit.
 
 Gebruik `$architect-review` voor een leesbare analyse van waar de tijd van het werk naartoe gaat (builds, tests, simulaties, agents, merge trains), met gerangschikte voorstellen om te versnellen. `implement-spec` start deze review zelf twee keer per dag zolang agents lopen.
+
+Gebruik `$diagnosing-bugs` voor een hardnekkige fout, `$writing-for-agents` om skills en opdrachten voor agents te schrijven of in te korten, en `$improve-codebase-architecture` voor een verslag met zwakke plekken in de code (het gebruikt de begrippen van `$codebase-design`).
 
 Gebruik `$projectinitiatie` voor een kritisch vraag-en-antwoordinterview dat
 eindigt in een zo volledig mogelijk ingevulde initiatietemplate. De skill bevat

@@ -31,13 +31,14 @@ Working agreements for the orchestrator of [implement-spec](SKILL.md). They keep
 
 ## Briefs
 
-Every implementer and merger brief is short and points at the spec, the ticket, the feature docs and the project's shared rules instead of repeating them. Keep one shared brief file (outside the repo) with the rules below and point every brief at it.
+Every implementer and merger brief is short and points at the spec, the ticket, the feature docs and the project's shared rules instead of repeating them. Keep one shared brief file (outside the repo) with the rules below and point every brief at it. Write and trim briefs and agent docs by [writing-for-agents](../writing-for-agents/SKILL.md).
 
 Each brief says:
 
 - **Waiting:** start every long run (tests, builds, simulations, renders) with the tool's background mode and wait for its completion notification. No log polling, no `tail -f`, no home-made `until`/`while … sleep` loops, no detached `( … ) &` plus a separate waiter. Runs that belong together go in one background command with `&` and `wait`. If a waiter is unavoidable, use one that also ends when the process or its folder is gone, or after a timeout.
 - **Processes:** stop only your own processes, by PID. Never kill by name and never stop another agent's or the user's run. Before the final report, check that none of your background commands still runs.
 - **Tests:** filtered tests of what you touch while building; one full run on the final tree with the integration tip merged in. Skip a run on a tree that was already checked. A full run always uses the release configuration; enforce that in the test slot script, not by hand.
+- **Bugs:** a hard bug follows [diagnosing-bugs](../diagnosing-bugs/SKILL.md): one fast command that goes red on the user's exact symptom first, then causes, then the fix. The orchestrator re-ranks the causes in place of the user when they are away.
 - **Builds before engine runs:** build the main edition right before any engine run. A demo or other edition built last leaves its assembly in place, and the next run silently runs that edition.
 - **Missed notifications:** when a run should have ended and no notification came, check its output once yourself and continue; never sit idle on a run that already finished.
 - **Correction on correction:** if the fix needs a layer on top of another layer, a special case or a looser check, stop and report the cause underneath instead ([root-cause](root-cause.md)).
