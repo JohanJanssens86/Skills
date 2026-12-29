@@ -28,6 +28,7 @@ Check everything fresh: the remote integration tip, the run logs on disk, and th
   - tickets that ran one after another but could have been split.
 - **The tooling and the rules:** the project's scripts for tests, trains and run slots, the agent docs (`docs/agents/*.md`), and the orchestrator's shared brief.
 - **The architecture:** logic that still needs the slow runtime (engine, UI, renderer) where the core could test it, hot code paths, and the slowest tests.
+- **The code's structure, once a week:** steps 1 and 2 of [improve-codebase-architecture](../improve-codebase-architecture/SKILL.md) on one hot spot, the area that changed most or keeps coming back in the user's remarks. Look first at the order (something decided first and the rest bent to fit, see [root-cause](../implement-spec/root-cause.md)). At most three candidates, as proposals; the interview of step 3 belongs to the orchestrator and the user.
 - **Earlier reports:** don't repeat proposals that are already done or decided. Read the earlier reports, the agent docs and the recent commits, and build on them.
 
 ## What to deliver
