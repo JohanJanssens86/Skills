@@ -18,7 +18,7 @@ Delegate all hands-on work, including debugging, to subagents, each started with
 
 **Implementer subagents** should be run in the background where possible for maximum concurrency.
 
-Read [coordination](coordination.md) before starting agents: limits, model per kind of work, what every brief says (waiting, reports), the expensive check once per change, the review gate for images, rework and status. A ticket that adds or visibly changes a screen also follows [ui-screens](ui-screens.md): design, the user's choice, build, one UX review.
+Read [coordination](coordination.md) before starting agents: limits, model per kind of work, what every brief says (waiting, reports), the expensive check once per change, the review gate for images, rework and status. A ticket that adds or visibly changes a screen also follows [ui-screens](ui-screens.md): design, the user's choice, build, one UX review. Before any rework or follow-up fix, check the stop signals of [root-cause](root-cause.md): a subject that keeps coming back gets a look at its basis, not another small fix.
 
 ## Steps
 

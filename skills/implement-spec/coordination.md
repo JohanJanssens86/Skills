@@ -40,6 +40,7 @@ Each brief says:
 - **Tests:** filtered tests of what you touch while building; one full run on the final tree with the integration tip merged in. Skip a run on a tree that was already checked. A full run always uses the release configuration; enforce that in the test slot script, not by hand.
 - **Builds before engine runs:** build the main edition right before any engine run. A demo or other edition built last leaves its assembly in place, and the next run silently runs that edition.
 - **Missed notifications:** when a run should have ended and no notification came, check its output once yourself and continue; never sit idle on a run that already finished.
+- **Correction on correction:** if the fix needs a layer on top of another layer, a special case or a looser check, stop and report the cause underneath instead ([root-cause](root-cause.md)).
 - **Design questions:** if a decision is not settled by the spec, stop and report the question; do not guess.
 - **GitHub:** post nothing beyond the status steps the project defines (labels, status). No comments, no new issues, no PRs unless the brief asks.
 - **Final report:** at most ~15 lines: branch and tip, what changed (one line per item), check results as pass/fail with the key numbers, image paths if any, and only the decisions the user must take. No logs, no file lists, no restating the brief.
@@ -65,9 +66,11 @@ Some checks cost an hour (a simulation hunt, a benchmark, a golden-file sweep). 
 
 ## Screens: design first
 
-A new or visibly changed screen is designed by a UX agent, chosen by the user, built, and reviewed once by a UX agent against the approved design; the architect joins only when the design needs new data, a rule or saved data. The steps are in [ui-screens](ui-screens.md). A screen ticket is ready for an implementer only when its design is approved, so design the next screens while others are being built.
+A new or visibly changed screen is designed by a UX agent, chosen by the user, built, and reviewed once by a UX agent against the approved design, always before the user sees the built screen, also after a small or text-only change; the architect joins only when the design needs new data, a rule or saved data. The steps are in [ui-screens](ui-screens.md). A screen ticket is ready for an implementer only when its design is approved, so design the next screens while others are being built.
 
 ## Rework
+
+First check the stop signals of [root-cause](root-cause.md) (the same subject a third time, a fifth stage, a fault that moves, a correction on a correction). One of them: no new fix, but a look at the basis and one plan for the user.
 
 Rework after a review or image gate always goes to a **fresh agent** with a short brief: the branch and tip to continue on, the ticket and its feature doc, the user's notes verbatim, what was already approved, and the checks to rerun. Do not resume the original agent: it re-reads its whole long history on every step. A quick question to an agent still mid-task is fine.
 

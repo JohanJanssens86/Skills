@@ -23,6 +23,7 @@ Check everything fresh: the remote integration tip, the run logs on disk, and th
   - slow checks;
   - agents waiting on queues or on notifications;
   - rework rounds;
+  - subjects that keep coming back in remarks or tickets, or tickets past five stages: propose a look at the basis (see [root-cause](../implement-spec/root-cause.md)), not a faster next fix;
   - failures caused by tooling rather than code (file locks, timeouts, wrong flags);
   - tickets that ran one after another but could have been split.
 - **The tooling and the rules:** the project's scripts for tests, trains and run slots, the agent docs (`docs/agents/*.md`), and the orchestrator's shared brief.

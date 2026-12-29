@@ -82,7 +82,10 @@ integratiebranch en gebruikt `tdd` en `code-review`. De werkafspraken voor het
 aansturen van agents (limieten, briefs, merge train, beeldcontrole, herwerk)
 staan in `skills/implement-spec/coordination.md`. Een nieuw of
 sterk veranderd scherm krijgt eerst een ontwerp, dan jouw keuze, dan de bouw en
-één UX-controle: zie `skills/implement-spec/ui-screens.md`. Maak de tickets vooraf met
+één UX-controle: zie `skills/implement-spec/ui-screens.md`. Een UX-agent bekijkt
+elk scherm vóór jij het ziet, ook na een kleine wijziging. Komt een onderwerp
+voor de derde keer terug, dan volgt geen nieuwe kleine fix maar een blik op de
+basis: zie `skills/implement-spec/root-cause.md`. Maak de tickets vooraf met
 `$to-tickets`: die skill splitst de specificatie in uitvoerbare tickets met
 afhankelijkheden en publiceert de goedgekeurde indeling naar de tracker.
 De volledige workflow is `$grill-with-docs` → `$to-spec` → `$to-tickets` →
