@@ -121,8 +121,8 @@ def look(state):
             mine = [w for p in t['pids'] for w in re.findall(r'[\w./:-]{6,}', cmds.get(p, '')) if p in cmds and '__CLAUDE' not in cmds[p] and 'snapshot' not in cmds[p]]
             score = lambda x: sum(w in x[2]['c'] for w in set(mine))
             top = max(map(score, c), default=0); c = [x for x in c if score(x) == top]
-            # Nothing of its text to go by and more than one agent possible: say so, never guess.
-            if not top and len({x[0] for x in c}) > 1: c = []
+            # Nothing of its text to go by: say so, never guess. Only a PowerShell call, which shows no text, goes by its start.
+            if not top: c = [x for x in c if t['key'][0] == 'w' and t['start'] - x[2]['ts'] <= 20] if len({x[0] for x in c}) == 1 else []
             o = max(c, key=lambda x: x[2]['ts'], default=None)
         t['f'], t['what'] = (o[0], o[2]['d']) if o else ('', '')
     return win, tasks, used, T
