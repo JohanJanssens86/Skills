@@ -5,7 +5,7 @@
     {
       "name": "johan-skills",
       "source": "./",
-      "version": "1.9.1",
+      "version": "1.9.2",
       "description": "Matt Pocock-skills (aangepast) plus projectinitiatie en to-xray, voor Claude Code."
     }
   ]

@@ -10,7 +10,7 @@ One of these is enough. The orchestrator checks for them before it starts any re
 - **Fifth stage:** a ticket is past five stages or rework rounds.
 - **The fault moves:** a fix repairs one case and the same kind of fault shows up beside it, or an older fix must be undone or loosened.
 - **Correction on correction:** the change adds a layer that corrects the result of another layer, or a special case for one situation.
-- **The check bends:** a limit is widened, a test loosened or a value tuned to get a fix through.
+- **The check bends:** a limit is widened (a time limit too), a test loosened or a value tuned to get a fix or a slow run through.
 - **The user says so:** "it leads nowhere", "again", "still not right" is a remark about the approach, not about the last detail.
 
 At a stop signal: no further loose fix on that subject. Stop the running ones at a green point, tell the user which and why.

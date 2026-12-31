@@ -20,7 +20,7 @@ Check everything fresh: the remote integration tip, the run logs on disk, and th
   - the same check run twice on one tree;
   - an expensive check where a cheaper one proves the same thing (for example a simulation in the engine where the pure core can run it);
   - checks that are always green or always red;
-  - slow checks;
+  - slow checks: see "Why it is slow" below;
   - agents waiting on queues or on notifications;
   - rework rounds;
   - subjects that keep coming back in remarks or tickets, or tickets past five stages: propose a look at the basis (see [root-cause](../implement-spec/root-cause.md)), not a faster next fix;
@@ -30,6 +30,15 @@ Check everything fresh: the remote integration tip, the run logs on disk, and th
 - **The architecture:** logic that still needs the slow runtime (engine, UI, renderer) where the core could test it, hot code paths, and the slowest tests.
 - **The code's structure, once a week:** steps 1 and 2 of [improve-codebase-architecture](../improve-codebase-architecture/SKILL.md) on one hot spot, the area that changed most or keeps coming back in the user's remarks. Look first at the order (something decided first and the rest bent to fit, see [root-cause](../implement-spec/root-cause.md)). At most three candidates, as proposals; the interview of step 3 belongs to the orchestrator and the user.
 - **Earlier reports:** don't repeat proposals that are already done or decided. Read the earlier reports, the agent docs and the recent commits, and build on them.
+
+## Why it is slow
+
+Logs say how long a check takes, seldom what the time goes to. For the three longest checks, answer both:
+
+- **Profile before you split.** Read the loop: what is prepared, what is really checked, and what does every part or process do again? When no log gives times per step, ask the orchestrator for one short measurement (a temporary stopwatch, one process, an unused worktree). A proposal to run a check in more parts at once names what each part repeats.
+- **Growth signals:** a time limit that was raised, a check that grew by half in a week, the same preparation in every part. Each one makes that check the first to profile.
+
+Example: a check of 404 screens at 14 sizes was cut into six parallel parts and grew slow again within days. One measurement of twelve minutes showed that about 95 % of the time went to building the example data behind the screens, again in every part and at every size.
 
 ## What to deliver
 
