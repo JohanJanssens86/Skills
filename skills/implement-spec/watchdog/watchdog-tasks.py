@@ -81,7 +81,8 @@ def label(f):
 def look(state):
     win, rows = windows(), shells(); T = transcripts(state)
     kids = {}
-    for p in win.values(): kids.setdefault(p['pp'], []).append(p['p'])
+    for p in win.values():   # a program older than its parent is no child: Windows gives the number of an ended program to a new one
+        if p['pp'] in win and win[p['pp']]['t'] <= p['t'] + 1: kids.setdefault(p['pp'], []).append(p['p'])
     groups = {}
     for r in rows: groups.setdefault(r['s'], []).append(r)
     cmds = {r['w']: r['c'] for r in rows}
