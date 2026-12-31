@@ -79,6 +79,8 @@ Rework after a review or image gate always goes to a **fresh agent** with a shor
 
 An agent that waits on a notification that never comes can sit idle for hours. The orchestrator runs a watchdog every 15 minutes (a scheduled job of its own): for each running agent it checks the agent's worktree for a running process and for a file changed in the last 15 minutes. If neither, it first checks the heavy-run queue (a run queued there is waiting, not stalled), and otherwise messages the agent: read the output of any finished run and continue, and reply with a two-line status. The orchestrator keeps the list of running agents current (add on launch, remove on report).
 
+Beside the agents, the watchdog accounts for **everything that runs**: each background task is tied to the agent that started it, and what cannot be explained is reported. It tests itself at every start. Read [the watchdog](watchdog/README.md) before starting background work; it holds working scripts. Every status names the count (running, explained), and "nothing hangs" is said only when all are explained.
+
 ## Architect review
 
 Speed-ups are proposed, not waited for. While agents run for days, the orchestrator starts a read-only **architect agent** on a schedule (default twice a day) with the brief of [architect-review](../architect-review/SKILL.md). It reads where the time went since its last report and writes the best proposals, ranked by time saved per effort, with evidence, gain and risk. What happens with each kind of proposal:
