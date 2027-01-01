@@ -37,6 +37,7 @@ Each brief says:
 
 - **Waiting:** start every long run (tests, builds, simulations, renders) with the tool's background mode and wait for its completion notification. No log polling, no `tail -f`, no home-made `until`/`while … sleep` loops, no detached `( … ) &` plus a separate waiter. Runs that belong together go in one background command with `&` and `wait`. If a waiter is unavoidable, use one that also ends when the process or its folder is gone, or after a timeout.
 - **Long runs at the end:** an agent with only runs of together more than 5 minutes left does not wait for them: every wake-up reads its whole memory again. It puts them in one script (independent parts in parallel, one short result file with PASS or FAIL and the key figures, last line `ALL-DONE`), writes in its state file what each result means and what to do when it is red, pushes, reports with the command and stops, without starting the script. The orchestrator starts it in its own background shell. A fresh agent on the cheaper model reads the result file; a red result that needs thought goes to a new agent on the stronger model. Runs under 5 minutes the agent simply does itself.
+- **One report:** the orchestrator hears from an agent once: when all of its work is done, or when it is stuck. No notes in between. An agent does not end a turn while a run of its own still goes: each such stop wakes the orchestrator. Short runs it plays in the foreground.
 - **Processes:** stop only your own processes, by PID. Never kill by name and never stop another agent's or the user's run. Before the final report, check that none of your background commands still runs.
 - **Tests:** filtered tests of what you touch while building; one full run on the final tree with the integration tip merged in. Skip a run on a tree that was already checked. A full run always uses the release configuration; enforce that in the test slot script, not by hand.
 - **Bugs:** a hard bug follows [diagnosing-bugs](../diagnosing-bugs/SKILL.md): one fast command that goes red on the user's exact symptom first, then causes, then the fix. The orchestrator re-ranks the causes in place of the user when they are away.
@@ -81,6 +82,16 @@ Rework after a review or image gate always goes to a **fresh agent** with a shor
 An agent that waits on a notification that never comes can sit idle for hours. The orchestrator runs a watchdog every 15 minutes (a scheduled job of its own): for each running agent it checks the agent's worktree for a running process and for a file changed in the last 15 minutes. If neither, it first checks the heavy-run queue (a run queued there is waiting, not stalled), and otherwise messages the agent: read the output of any finished run and continue, and reply with a two-line status. The orchestrator keeps the list of running agents current (add on launch, remove on report).
 
 Beside the agents, the watchdog accounts for **everything that runs**: each background task is tied to the agent that started it, and what cannot be explained is reported. It tests itself at every start. Read [the watchdog](watchdog/README.md) before starting background work; it holds working scripts. Every status names the count (running, explained), and "nothing hangs" is said only when all are explained.
+
+## A fresh orchestrator every week
+
+The orchestrator reads its whole conversation again at every step, and most of its steps are answers to notices and reports. A long-lived orchestrator therefore becomes one of the largest costs, and compacting helps less each time. So:
+
+- **Replace it on a fixed day,** by default once a week, right after the user's usage limit starts again; sooner at a quiet moment, such as a landed version, when it starts nearly half full after a compaction. Agree the day with the user and set a timer for it.
+- **Everything that counts stands in files,** written in the same turn: decisions of the user, the plan, what runs, what waits for an answer. The conversation is never the only place.
+- **Hand over in this order.** The old session brings one short hand-over page up to date (state, running work, limits, open questions, timers with their full prompts, the watchdog's start command, its own to-do list) and goes through what stands only in its conversation. It starts the new session with a brief that points to that page. Only when the new one reports that it has taken over does the old one stop its own timers and watchdog, so nothing runs twice and nothing is left unwatched. The user gets a link to the new session.
+- **Be woken less.** One report per agent, remote session or second machine; runs that belong together in one script with one result; no confirmations back and forth. A scheduled check that finds work which hangs stays.
+- **Measure it.** Compare the orchestrator's share of the tokens before and a week after; if it did not drop, tell the user and drop the habit.
 
 ## Architect review
 
